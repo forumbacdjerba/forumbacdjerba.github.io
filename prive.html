@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Forum Bac – Espace privé</title>
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app welcome">
+    <div class="deco-circle" aria-hidden="true"></div>
+
+    <div class="welcome-top">
+      <a class="icon-btn" href="index.html" aria-label="Retour à l’accueil">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      </a>
+      <span class="wordmark">FORUM BAC</span>
+      <span style="width: 44px"></span>
+    </div>
+
+    <main class="private-main">
+      <span class="lock-tile" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1B2738" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg>
+      </span>
+      <h1 class="private-title">Espace privé</h1>
+      <p class="welcome-text" style="margin-top: 10px">Réservé aux organisateurs du forum.<br>Entre ton code d’accès.</p>
+
+      <form class="private-form" id="form" novalidate>
+        <div class="field">
+          <label for="code" style="color: #FFFFFF">Code d’accès</label>
+          <div class="code-wrap">
+            <input id="code" name="code" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
+            <button type="button" class="show-btn" id="show" aria-pressed="false">Afficher</button>
+          </div>
+        </div>
+        <p class="notice error hidden" id="error" role="alert"></p>
+        <button class="btn btn-yellow" type="submit" id="submit">Entrer</button>
+      </form>
+
+      <div class="roles">
+        <div class="role">
+          <span class="role-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h8M8 16h5"/></svg>
+          </span>
+          <div><b>Code professeur</b><span>Espace professeur : conférences, inscrits, scanner</span></div>
+        </div>
+        <div class="role">
+          <span class="role-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>
+          </span>
+          <div><b>Code agent</b><span>Scanner des billets uniquement, à l’entrée</span></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/prive.js"></script>
+</body>
+</html>

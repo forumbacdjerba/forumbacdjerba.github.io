@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forum Bac – Espace professeur</title>
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="prof-body">
+
+  <!-- Dashboard (the access code is asked on prive.html) -->
+  <div class="prof-layout hidden" id="app">
+    <nav class="side">
+      <div class="side-brand">
+        <span class="brand-logo"><img src="img/logo.png" alt="Logo Forum Bac"></span>
+        <div>
+          <div class="wordmark" style="line-height: 1">FORUM BAC</div>
+          <small>Espace professeur</small>
+        </div>
+      </div>
+      <a href="#publier" class="active">Conférences</a>
+      <a href="#inscrits">Élèves inscrits</a>
+      <a href="scanner.html">Scanner les billets</a>
+      <a href="index.html">Voir le site élève</a>
+      <button type="button" id="logout">Se déconnecter</button>
+    </nav>
+
+    <main class="main">
+      <div class="main-head">
+        <div>
+          <h1 id="hello">Bonjour</h1>
+          <p id="edition-line">Forum du Bac Djerba</p>
+        </div>
+        <a class="small-btn" href="#publier" id="new-btn">+ Nouvelle conférence</a>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span>Conférences publiées</span><b id="s-confs">–</b></div>
+        <div class="stat"><span>Élèves inscrits</span><b id="s-students">–</b></div>
+        <div class="stat"><span>Entrées scannées</span><b id="s-scanned">–</b></div>
+        <div class="stat yellow"><span>Places restantes</span><b id="s-left">–</b></div>
+      </div>
+
+      <div class="cols">
+        <!-- Publish / edit form -->
+        <form class="card form" id="publier" style="flex: 1 1 320px" novalidate>
+          <h2 id="form-title">Publier une conférence</h2>
+          <div class="field">
+            <label for="f-title">Titre</label>
+            <input id="f-title" name="title" type="text" placeholder="Ex. Études de médecine" maxlength="150" required>
+          </div>
+          <div class="field">
+            <label for="f-speaker">Intervenant</label>
+            <input id="f-speaker" name="speaker" type="text" placeholder="Nom et fonction" maxlength="120">
+          </div>
+          <div class="field">
+            <span style="font-size: 13px; font-weight: 600" id="chips-label">Sections concernées</span>
+            <div class="chips" id="f-sections" role="group" aria-labelledby="chips-label"></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label for="f-date">Date</label><input id="f-date" name="date" type="date" required></div>
+            <div class="field"><label for="f-time">Heure</label><input id="f-time" name="time" type="time" required></div>
+            <div class="field"><label for="f-room">Salle</label><input id="f-room" name="room" type="text" placeholder="Amphi 1" maxlength="60"></div>
+            <div class="field"><label for="f-seats">Places</label><input id="f-seats" name="seats" type="number" min="1" max="2000" placeholder="80" required></div>
+          </div>
+          <p class="notice error hidden" id="form-error" role="alert"></p>
+          <button class="btn btn-yellow" type="submit" id="f-submit" style="height: 46px; font-size: 15px; border-radius: 12px">Publier</button>
+          <button class="link-btn hidden" type="button" id="f-cancel" style="align-self: center">Annuler la modification</button>
+        </form>
+
+        <!-- Published talks -->
+        <section class="card" style="flex: 2 1 420px">
+          <div class="card-head">
+            <h2>Conférences publiées</h2>
+            <div class="field" style="width: 220px">
+              <label for="filter-section" class="hidden">Filtrer par section</label>
+              <select id="filter-section" aria-label="Filtrer par section"></select>
+            </div>
+          </div>
+          <div id="conf-list" style="display: flex; flex-direction: column; gap: 10px"></div>
+        </section>
+      </div>
+
+      <!-- Registered students -->
+      <section class="card" id="inscrits">
+        <div class="card-head">
+          <h2>Élèves inscrits</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <div class="field" style="width: 220px">
+              <input type="search" id="search" aria-label="Rechercher un élève" placeholder="Rechercher nom, CIN…">
+            </div>
+            <button class="small-btn outline" type="button" id="export">Exporter (Excel)</button>
+          </div>
+        </div>
+        <div class="filter-note hidden" id="filter-note"></div>
+        <div class="table-box">
+          <table>
+            <thead><tr><th>Nom</th><th>Prénom</th><th>Section</th><th>Naissance</th><th>Téléphone</th><th>CIN</th><th>E-mail</th><th>Conférences</th><th>Billet</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/prof.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forum Bac – Ton billet</title>
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app ticket-page">
+    <div class="done-head">
+      <span class="done-check">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B2738" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </span>
+      <div>
+        <h1>Inscription validée !</h1>
+        <p>Garde bien ce billet : télécharge-le ou fais une capture d’écran.</p>
+      </div>
+    </div>
+
+    <p class="notice error hidden" id="error" role="alert"></p>
+
+    <div class="ticket hidden" id="ticket">
+      <div class="ticket-head">
+        <div class="brand">
+          <span class="brand-logo"><img src="img/logo.png" alt=""></span>
+          <span class="wordmark">FORUM BAC DJERBA</span>
+        </div>
+        <span class="pill-small" id="t-section">Bac</span>
+      </div>
+      <div class="ticket-qr">
+        <canvas id="qr" aria-label="QR code personnel" role="img"></canvas>
+        <div>
+          <div class="ticket-name" id="t-name"></div>
+          <div class="ticket-no" id="t-no"></div>
+        </div>
+      </div>
+      <div class="ticket-sep"></div>
+      <div class="ticket-list" id="t-list"></div>
+    </div>
+
+    <div class="warn-box">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FCE909" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+      <p>Ce QR code est personnel et <strong>valable une seule fois par conférence</strong>. Présente-le avec ta CIN à l’entrée.</p>
+    </div>
+
+    <div class="two-buttons">
+      <button class="btn btn-yellow" type="button" id="download" disabled>Télécharger</button>
+      <a class="btn btn-outline-light" href="index.html">Terminer</a>
+    </div>
+  </div>
+
+  <script type="module" src="js/billet.js"></script>
+</body>
+</html>

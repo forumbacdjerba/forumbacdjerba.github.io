@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forum Bac – Tes informations</title>
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-row">
+        <a class="icon-btn" href="conferences.html" aria-label="Retour">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </a>
+        <div class="brand">
+          <span class="brand-logo"><img src="img/logo.png" alt=""></span>
+          <span class="wordmark">FORUM BAC</span>
+        </div>
+        <span class="step-count">3/4</span>
+      </div>
+      <div class="progress" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on"></span><span></span></div>
+      <div>
+        <h1 class="page-title" style="font-size: 32px">Tes informations</h1>
+        <p class="page-sub" id="sub">Pour valider ton inscription.</p>
+      </div>
+    </header>
+
+    <form class="content form" id="form" novalidate>
+      <div class="row-2">
+        <div class="field">
+          <label for="nom">Nom</label>
+          <input id="nom" name="nom" type="text" placeholder="Ben Salah" autocomplete="family-name" maxlength="60" required>
+        </div>
+        <div class="field">
+          <label for="prenom">Prénom</label>
+          <input id="prenom" name="prenom" type="text" placeholder="Amira" autocomplete="given-name" maxlength="60" required>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="naissance">Date de naissance</label>
+          <input id="naissance" name="naissance" type="date" min="1990-01-01" required>
+        </div>
+        <div class="field">
+          <label for="cin">N° CIN</label>
+          <input id="cin" name="cin" type="text" placeholder="8 chiffres" inputmode="numeric" maxlength="8" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="tel">Téléphone</label>
+        <input id="tel" name="tel" type="tel" placeholder="+216 __ ___ ___" autocomplete="tel" required>
+      </div>
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" placeholder="prenom.nom@email.com" autocomplete="email" maxlength="120" required>
+      </div>
+
+      <div class="info-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1079BD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>
+        <p>Après validation, tu recevras un <strong>QR code unique</strong> à présenter à l’entrée. Pense à le télécharger ou à faire une capture d’écran.</p>
+      </div>
+
+      <p class="notice error hidden" id="error" role="alert"></p>
+    </form>
+
+    <div class="bottom-bar">
+      <button class="btn btn-yellow" type="submit" form="form" id="submit">Valider mon inscription
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script type="module" src="js/infos.js"></script>
+</body>
+</html>
