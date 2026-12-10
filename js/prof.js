@@ -1,12 +1,14 @@
 // Teacher space: publish talks, see registrations, export
-import { supabase, SECTIONS, sectionById, el, formatDate, formatTime, EDITION } from './common.js';
+import { supabase, SECTIONS, ALL_SECTIONS, sectionById, el, formatDate, formatTime, EDITION, errorText } from './common.js';
 import { requireRole, logout } from './auth.js';
 
 let conferences = [];
 let registrations = [];
+let teachers = [];
 let filterSection = '';        // '' = all sections
 let filterConference = null;   // id of a talk, or null
 let editingId = null;
+const selected = new Set();   // ids of the ticked students
 const formSections = new Set();
 
 const $ = (id) => document.getElementById(id);
@@ -14,29 +16,38 @@ const form = $('publier');
 
 // ---------- Loading ----------
 async function load() {
-  const [c, r] = await Promise.all([
+  const [c, r, t] = await Promise.all([
     supabase.from('conferences').select('*').order('conf_date').order('conf_time'),
     supabase.from('registrations')
       .select('id, ticket_no, section, nom, prenom, date_naissance, telephone, cin, email, created_at, registration_conferences(conference_id, scanned_at)')
       .order('created_at', { ascending: false }),
+    supabase.from('teacher_registrations')
+      .select('id, nom, prenom, etablissement, matiere, attend_forum, created_at, teacher_conferences(conference_id)')
+      .order('created_at', { ascending: false }),
   ]);
-  if (c.error || r.error) {
+  if (c.error || r.error || t.error) {
     alertBox('Impossible de charger les données. Vérifie ta connexion puis recharge la page.');
     return;
   }
   conferences = c.data;
   registrations = r.data;
+  teachers = t.data;
+  // forget ticks on students who no longer exist
+  [...selected].forEach((id) => { if (!registrations.some((x) => x.id === id)) selected.delete(id); });
   renderAll();
 }
 
+// seats taken = students + teachers
 const takenBy = (confId) =>
-  registrations.filter((r) => r.registration_conferences.some((x) => x.conference_id === confId)).length;
+  registrations.filter((r) => r.registration_conferences.some((x) => x.conference_id === confId)).length
+  + teachers.filter((t) => t.teacher_conferences.some((x) => x.conference_id === confId)).length;
 const confTitle = (id) => (conferences.find((c) => c.id === id) || {}).title || '?';
 
 function renderAll() {
   renderStats();
   renderConfList();
   renderTable();
+  renderTeachers();
 }
 
 // ---------- Numbers at the top ----------
@@ -45,6 +56,7 @@ function renderStats() {
   const left = conferences.reduce((n, c) => n + Math.max(0, c.seats - takenBy(c.id)), 0);
   $('s-confs').textContent = conferences.length;
   $('s-students').textContent = registrations.length;
+  $('s-teachers').textContent = teachers.length;
   $('s-scanned').textContent = scanned;
   $('s-left').textContent = left.toLocaleString('fr-FR');
 }
@@ -104,13 +116,18 @@ function renderTable() {
   } else note.classList.add('hidden');
 
   const rows = visibleStudents();
+  renderSelection(rows);
   if (rows.length === 0) {
-    $('rows').replaceChildren(el('tr', {}, el('td', { colspan: '9', style: 'color: #4D5B6E' }, 'Aucun élève pour le moment.')));
+    $('rows').replaceChildren(el('tr', {}, el('td', { colspan: '10', style: 'color: #4D5B6E' }, 'Aucun élève pour le moment.')));
     return;
   }
   $('rows').replaceChildren(...rows.map((r) => {
     const st = statusOf(r);
-    return el('tr', {},
+    return el('tr', { class: selected.has(r.id) ? 'picked' : '' },
+      el('td', { class: 'check-col' }, el('input', {
+        type: 'checkbox', checked: selected.has(r.id), 'aria-label': `Sélectionner ${r.prenom} ${r.nom}`,
+        onChange: (e) => { e.target.checked ? selected.add(r.id) : selected.delete(r.id); renderTable(); },
+      })),
       el('td', { style: 'font-weight: 600' }, r.nom),
       el('td', {}, r.prenom),
       el('td', {}, (sectionById(r.section) || {}).label || r.section),
@@ -123,6 +140,40 @@ function renderTable() {
   }));
 }
 
+// ---------- Selection + "Copier les e-mails" ----------
+function renderSelection(rows) {
+  const n = selected.size;
+  $('sel-count').textContent = n === 0 ? 'Aucun élève sélectionné'
+    : `${n} élève${n > 1 ? 's' : ''} sélectionné${n > 1 ? 's' : ''}`;
+  $('copy-emails').disabled = n === 0;
+  $('copy-emails').textContent = n ? `Copier les e-mails (${n})` : 'Copier les e-mails';
+  $('clear-sel').classList.toggle('hidden', n === 0);
+  // header box: ticked when every student shown is ticked
+  const all = $('check-all');
+  const shown = rows.filter((r) => selected.has(r.id)).length;
+  all.checked = rows.length > 0 && shown === rows.length;
+  all.indeterminate = shown > 0 && shown < rows.length;
+}
+
+async function copyEmails() {
+  const emails = [...new Set(registrations.filter((r) => selected.has(r.id)).map((r) => r.email))];
+  const text = emails.join(', ');
+  const msg = $('copy-msg');
+  $('copy-box').classList.add('hidden');
+  try {
+    await navigator.clipboard.writeText(text);
+    msg.textContent = `${emails.length} adresse${emails.length > 1 ? 's' : ''} copiée${emails.length > 1 ? 's' : ''}. `
+      + 'Ouvre ta messagerie, crée un nouveau message et colle-les (Ctrl + V) dans le champ « Cci » (Bcc), '
+      + 'pour que les élèves ne voient pas les adresses des autres.';
+    msg.classList.remove('hidden');
+  } catch {
+    msg.classList.add('hidden');
+    $('copy-text').value = text;
+    $('copy-box').classList.remove('hidden');
+    $('copy-text').select();
+  }
+}
+
 function showStudentsOf(id) {
   filterConference = id;
   renderTable();
@@ -131,7 +182,7 @@ function showStudentsOf(id) {
 
 // ---------- Publish / edit / delete ----------
 function renderChips() {
-  $('f-sections').replaceChildren(...SECTIONS.map((s) =>
+  $('f-sections').replaceChildren(...ALL_SECTIONS.map((s) =>
     el('button', {
       type: 'button', class: 'chip', 'aria-pressed': String(formSections.has(s.id)),
       onClick: () => { formSections.has(s.id) ? formSections.delete(s.id) : formSections.add(s.id); renderChips(); },
@@ -206,26 +257,89 @@ async function remove(c, taken) {
 }
 
 // ---------- Export for Excel (CSV) ----------
-function exportCsv() {
+function downloadCsv(head, lines, filename) {
   // A leading = + - @ could be run as a formula by Excel: neutralise it
   const cell = (v) => {
     let s = String(v ?? '');
     if (/^[=+\-@]/.test(s)) s = "'" + s;
     return '"' + s.replace(/"/g, '""') + '"';
   };
+  const csv = '\uFEFF' + [head, ...lines].map((l) => l.map(cell).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function exportCsv() {
   const head = ['N° billet', 'Nom', 'Prénom', 'Section', 'Date de naissance', 'Téléphone', 'CIN', 'E-mail', 'Conférences', 'Billet'];
   const lines = visibleStudents().map((r) => [
     r.ticket_no, r.nom, r.prenom, (sectionById(r.section) || {}).label || r.section,
     new Date(r.date_naissance + 'T00:00:00').toLocaleDateString('fr-FR'), r.telephone, r.cin, r.email,
     r.registration_conferences.map((x) => confTitle(x.conference_id)).join(' | '), statusOf(r).text,
   ]);
-  const csv = '﻿' + [head, ...lines].map((l) => l.map(cell).join(';')).join('\r\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const suffix = filterConference ? '-' + confTitle(filterConference).slice(0, 30).replace(/[^\p{L}\p{N}]+/gu, '-') : '';
-  a.download = `inscrits-forum-bac${suffix}.csv`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  downloadCsv(head, lines, `inscrits-forum-bac${suffix}.csv`);
+}
+
+// ---------- Teachers ----------
+const teacherTalks = (t) => t.teacher_conferences.map((x) => confTitle(x.conference_id)).join(', ');
+
+function renderTeachers() {
+  if (teachers.length === 0) {
+    $('t-rows').replaceChildren(el('tr', {}, el('td', { colspan: '8', style: 'color: #4D5B6E' }, 'Aucun enseignant inscrit pour le moment.')));
+    return;
+  }
+  $('t-rows').replaceChildren(...teachers.map((t) => el('tr', {},
+    el('td', { style: 'font-weight: 600' }, t.nom),
+    el('td', {}, t.prenom),
+    el('td', { class: 'wrap' }, t.etablissement),
+    el('td', {}, t.matiere),
+    el('td', {}, t.attend_forum ? el('span', { class: 'badge done' }, 'Oui') : '—'),
+    el('td', { class: 'wrap' }, teacherTalks(t) || '—'),
+    el('td', {}, new Date(t.created_at).toLocaleDateString('fr-FR')),
+    el('td', {}, el('button', { type: 'button', class: 'link-btn danger', onClick: () => removeTeacher(t) }, 'Supprimer')))));
+}
+
+async function removeTeacher(t) {
+  if (!confirm(`Supprimer l’inscription de ${t.prenom} ${t.nom} (${t.etablissement}) ?`)) return;
+  const { error } = await supabase.from('teacher_registrations').delete().eq('id', t.id);
+  if (error) return alertBox('Échec de la suppression. Réessaie.');
+  load();
+}
+
+function exportTeachersCsv() {
+  const head = ['Nom', 'Prénom', 'Établissement', 'Matière', 'Présent au forum', 'Conférences', 'Inscrit le'];
+  const lines = teachers.map((t) => [t.nom, t.prenom, t.etablissement, t.matiere, t.attend_forum ? 'Oui' : 'Non',
+    teacherTalks(t).replace(/, /g, ' | '), new Date(t.created_at).toLocaleDateString('fr-FR')]);
+  downloadCsv(head, lines, 'enseignants-forum-bac.csv');
+}
+
+async function refreshCodeState() {
+  const { data, error } = await supabase.rpc('teacher_code_is_set');
+  $('t-code-state').textContent = error ? '' : data
+    ? 'Inscriptions enseignants ouvertes. Vous pouvez changer le code à tout moment.'
+    : 'Aucun code pour l’instant : les inscriptions enseignants sont fermées. Choisissez un code ci-dessous.';
+}
+
+async function saveTeacherCode(e) {
+  e.preventDefault();
+  const msg = $('t-code-msg');
+  const value = $('t-code').value.trim();
+  msg.className = 'notice';
+  if (value.length < 8) {
+    msg.className = 'notice error';
+    msg.textContent = 'Le code doit contenir au moins 8 caractères.';
+    return;
+  }
+  $('t-code-save').disabled = true;
+  const { error } = await supabase.rpc('set_teacher_code', { p_code: value });
+  $('t-code-save').disabled = false;
+  if (error) { msg.className = 'notice error'; msg.textContent = errorText(error); return; }
+  msg.textContent = `Code enregistré : « ${value} ». Communiquez-le aux enseignants. L’ancien code ne fonctionne plus.`;
+  $('t-code').value = '';
+  refreshCodeState();
 }
 
 function alertBox(text) {
@@ -243,9 +357,17 @@ function setup() {
   sel.addEventListener('change', () => { filterSection = sel.value; renderConfList(); renderTable(); });
   $('search').addEventListener('input', renderTable);
   $('export').addEventListener('click', exportCsv);
+  $('copy-emails').addEventListener('click', copyEmails);
+  $('clear-sel').addEventListener('click', () => { selected.clear(); $('copy-msg').classList.add('hidden'); renderTable(); });
+  $('check-all').addEventListener('change', (e) => {
+    visibleStudents().forEach((r) => (e.target.checked ? selected.add(r.id) : selected.delete(r.id)));
+    renderTable();
+  });
   $('f-cancel').addEventListener('click', resetForm);
   $('new-btn').addEventListener('click', resetForm);
   $('logout').addEventListener('click', logout);
+  $('t-export').addEventListener('click', exportTeachersCsv);
+  $('t-code-form').addEventListener('submit', saveTeacherCode);
   renderChips();
 }
 
@@ -255,4 +377,5 @@ requireRole(['prof'], async () => {
   const { data } = await supabase.from('staff').select('name').eq('user_id', user.id).maybeSingle();
   $('hello').textContent = data && data.name ? `Bonjour, ${data.name}` : 'Bonjour';
   load();
+  refreshCodeState();
 });

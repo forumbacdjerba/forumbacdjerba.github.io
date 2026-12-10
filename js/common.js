@@ -19,7 +19,10 @@ export const SECTIONS = [
   { id: 'info',  code: 'SI', ticket: 'INF', label: 'Sciences de l’informatique' },
   { id: 'sport', code: 'SP', ticket: 'SPO', label: 'Sport' },
 ];
-export const sectionById = (id) => SECTIONS.find((s) => s.id === id);
+// Talks for teachers are marked with this extra "section"
+export const TEACHER_SECTION = { id: 'ens', code: 'EN', ticket: 'ENS', label: 'Enseignants' };
+export const ALL_SECTIONS = [...SECTIONS, TEACHER_SECTION];
+export const sectionById = (id) => ALL_SECTIONS.find((s) => s.id === id);
 
 // "2027-02-16" -> "mar. 16 févr."
 export function formatDate(isoDate) {
@@ -73,6 +76,12 @@ const MESSAGES = {
   CIN_DEJA_INSCRITE: 'Cette CIN est déjà inscrite. Si tu as perdu ton billet, contacte l’organisateur.',
   COMPLET: 'Une des conférences choisies vient d’être complète. Reviens à l’étape précédente pour en choisir une autre.',
   NON_AUTORISE: 'Ce compte n’a pas accès à cette fonction.',
+  CODE_INVALIDE: 'Code enseignant incorrect.',
+  AUCUN_CHOIX: 'Cochez au moins une participation.',
+  ENSEIGNANT_DEJA_INSCRIT: 'Vous êtes déjà inscrit(e) avec ce nom et cet établissement.',
+  ETABLISSEMENT_INVALIDE: 'Vérifiez le nom de l’établissement.',
+  MATIERE_INVALIDE: 'Vérifiez la matière enseignée.',
+  CODE_TROP_COURT: 'Le code doit contenir au moins 8 caractères.',
 };
 export function errorText(error) {
   const msg = (error && error.message) || '';
