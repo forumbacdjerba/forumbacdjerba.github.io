@@ -23,6 +23,7 @@
       </div>
       <a href="#publier" class="active">Conférences</a>
       <a href="#inscrits">Élèves inscrits</a>
+      <a href="#enseignants">Enseignants</a>
       <a href="scanner.html">Scanner les billets</a>
       <a href="index.html">Voir le site élève</a>
       <button type="button" id="logout">Se déconnecter</button>
@@ -40,6 +41,7 @@
       <div class="stats">
         <div class="stat"><span>Conférences publiées</span><b id="s-confs">–</b></div>
         <div class="stat"><span>Élèves inscrits</span><b id="s-students">–</b></div>
+        <div class="stat"><span>Enseignants inscrits</span><b id="s-teachers">–</b></div>
         <div class="stat"><span>Entrées scannées</span><b id="s-scanned">–</b></div>
         <div class="stat yellow"><span>Places restantes</span><b id="s-left">–</b></div>
       </div>
@@ -96,10 +98,55 @@
           </div>
         </div>
         <div class="filter-note hidden" id="filter-note"></div>
+
+        <!-- Selection bar: copy the e-mails of the ticked students -->
+        <div class="select-bar">
+          <span id="sel-count">Aucun élève sélectionné</span>
+          <button class="small-btn yellow" type="button" id="copy-emails" disabled>Copier les e-mails</button>
+          <button class="link-btn hidden" type="button" id="clear-sel">Tout désélectionner</button>
+        </div>
+        <p class="notice hidden" id="copy-msg" role="status"></p>
+        <div class="copy-box hidden" id="copy-box">
+          <label for="copy-text">Le navigateur n’a pas pu copier automatiquement. Sélectionne le texte ci-dessous (Ctrl + A) et copie-le (Ctrl + C) :</label>
+          <textarea id="copy-text" rows="4" readonly></textarea>
+        </div>
+
         <div class="table-box">
           <table>
-            <thead><tr><th>Nom</th><th>Prénom</th><th>Section</th><th>Naissance</th><th>Téléphone</th><th>CIN</th><th>E-mail</th><th>Conférences</th><th>Billet</th></tr></thead>
+            <thead><tr><th class="check-col"><input type="checkbox" id="check-all" aria-label="Sélectionner tous les élèves affichés"></th><th>Nom</th><th>Prénom</th><th>Section</th><th>Naissance</th><th>Téléphone</th><th>CIN</th><th>E-mail</th><th>Conférences</th><th>Billet</th></tr></thead>
             <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Teachers -->
+      <section class="card" id="enseignants">
+        <div class="card-head">
+          <h2>Enseignants participants</h2>
+          <button class="small-btn outline" type="button" id="t-export">Exporter (Excel)</button>
+        </div>
+
+        <form class="teacher-code" id="t-code-form" novalidate>
+          <div>
+            <b>Code enseignant</b>
+            <span id="t-code-state">…</span>
+          </div>
+          <div class="teacher-code-row">
+            <div class="field" style="flex: 1 1 220px">
+              <label for="t-code" class="hidden">Nouveau code enseignant</label>
+              <input id="t-code" type="text" autocomplete="off" placeholder="Nouveau code (8 caractères min.)" maxlength="100">
+            </div>
+            <button class="small-btn" type="submit" id="t-code-save">Enregistrer le code</button>
+          </div>
+          <p class="notice hidden" id="t-code-msg" role="status" style="margin: 0"></p>
+        </form>
+
+        <p style="margin: 0; font-size: 13px; color: #4D5B6E">Pour proposer une conférence aux enseignants (par ex. la formation IA), cochez la section <b>« Enseignants »</b> en la publiant.</p>
+
+        <div class="table-box">
+          <table>
+            <thead><tr><th>Nom</th><th>Prénom</th><th>Établissement</th><th>Matière</th><th>Présent au forum</th><th>Conférences</th><th>Inscrit le</th><th></th></tr></thead>
+            <tbody id="t-rows"></tbody>
           </table>
         </div>
       </section>

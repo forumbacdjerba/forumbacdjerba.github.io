@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Forum Bac – Espace enseignants</title>
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-row">
+        <a class="icon-btn" href="index.html" aria-label="Retour à l’accueil">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </a>
+        <div class="brand">
+          <span class="brand-logo"><img src="img/logo.png" alt=""></span>
+          <span class="wordmark">FORUM BAC</span>
+        </div>
+        <span style="width: 44px"></span>
+      </div>
+      <div>
+        <span class="pill-section">Enseignants</span>
+        <h1 class="page-title" id="title">Espace enseignants</h1>
+        <p class="page-sub" id="sub">Entrez le code enseignant communiqué par l’organisateur du forum.</p>
+      </div>
+    </header>
+
+    <!-- Step 1: the teacher code -->
+    <form class="content form" id="step-code" novalidate>
+      <div class="field">
+        <label for="tcode">Code enseignant</label>
+        <div class="code-wrap">
+          <input id="tcode" name="tcode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          <button type="button" class="show-btn" id="show" aria-pressed="false">Afficher</button>
+        </div>
+      </div>
+      <p class="notice error hidden" id="code-error" role="alert"></p>
+      <button class="btn btn-blue" type="submit" id="code-submit">Continuer</button>
+    </form>
+
+    <!-- Step 2: the form -->
+    <form class="content form hidden" id="step-form" novalidate>
+      <div class="row-2">
+        <div class="field">
+          <label for="nom">Nom</label>
+          <input id="nom" name="nom" type="text" autocomplete="family-name" maxlength="60" required>
+        </div>
+        <div class="field">
+          <label for="prenom">Prénom</label>
+          <input id="prenom" name="prenom" type="text" autocomplete="given-name" maxlength="60" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="etablissement">Établissement</label>
+        <input id="etablissement" name="etablissement" type="text" placeholder="Ex. Lycée de Houmt Souk" maxlength="120" required>
+      </div>
+      <div class="field">
+        <label for="matiere">Matière enseignée</label>
+        <input id="matiere" name="matiere" type="text" placeholder="Ex. Français, Mathématiques…" maxlength="60" required>
+      </div>
+
+      <div class="field">
+        <span style="font-size: 13px; font-weight: 600" id="choices-label">Votre participation <span style="font-weight: 500; color: #4D5B6E">(une ou plusieurs)</span></span>
+        <div id="choices" role="group" aria-labelledby="choices-label" style="display: flex; flex-direction: column; gap: 10px"></div>
+      </div>
+
+      <p class="notice error hidden" id="form-error" role="alert"></p>
+    </form>
+
+    <div class="bottom-bar hidden" id="form-bar">
+      <button class="btn btn-yellow" type="submit" form="step-form" id="form-submit">Valider ma participation
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </button>
+    </div>
+
+    <!-- Step 3: done -->
+    <main class="content hidden" id="step-done">
+      <div class="done-box">
+        <span class="done-check" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B2738" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </span>
+        <h2 id="done-name">Merci !</h2>
+        <p>Votre participation est enregistrée :</p>
+        <ul id="done-list"></ul>
+      </div>
+      <a class="btn btn-blue" href="index.html" style="margin-top: 8px">Terminer</a>
+    </main>
+  </div>
+
+  <script type="module" src="js/enseignant.js"></script>
+</body>
+</html>
