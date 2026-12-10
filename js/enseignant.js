@@ -77,8 +77,8 @@ function renderChoices() {
   const cards = [
     choiceCard({
       on: attendForum, locked: false,
-      title: 'Je serai présent(e) au forum avec les élèves',
-      lines: el('span', { class: 'conf-speaker' }, 'Pour accompagner les élèves pendant le forum.'),
+      title: 'J’encadrerai les élèves pendant le forum',
+      lines: el('span', { class: 'conf-speaker' }, 'Accompagner, orienter et guider les élèves tout au long des conférences.'),
       onToggle: () => { attendForum = !attendForum; renderChoices(); },
     }),
     ...talks.map((c) => {
@@ -151,7 +151,7 @@ $('step-form').addEventListener('submit', async (e) => {
   $('sub').textContent = 'Merci pour votre participation au Forum du Bac Djerba.';
   $('done-name').textContent = `Merci, ${v('prenom')} ${v('nom')} !`;
   const items = [];
-  if (attendForum) items.push('Présence au forum avec les élèves');
+  if (attendForum) items.push('Encadrement des élèves pendant le forum');
   talks.filter((c) => picked.has(c.id)).forEach((c) =>
     items.push(`${c.title} — ${formatDate(c.conf_date)} · ${formatTime(c.conf_time)}${c.room ? ' · ' + c.room : ''}`));
   $('done-list').replaceChildren(...items.map((t) => el('li', {}, t)));

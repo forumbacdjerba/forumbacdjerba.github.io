@@ -73,6 +73,7 @@ const MESSAGES = {
   TEL_INVALIDE: 'Le numéro de téléphone doit contenir 8 chiffres.',
   CIN_INVALIDE: 'Le numéro de CIN doit contenir 8 chiffres.',
   EMAIL_INVALIDE: 'Vérifie ton adresse e-mail.',
+  ELEVE_DOUBLON: 'Tu es déjà inscrit(e) : un élève avec ce nom, ce prénom et cette date de naissance existe déjà. Si tu as perdu ton billet, contacte l’organisateur.',
   CIN_DEJA_INSCRITE: 'Cette CIN est déjà inscrite. Si tu as perdu ton billet, contacte l’organisateur.',
   COMPLET: 'Une des conférences choisies vient d’être complète. Reviens à l’étape précédente pour en choisir une autre.',
   NON_AUTORISE: 'Ce compte n’a pas accès à cette fonction.',

@@ -310,7 +310,7 @@ async function removeTeacher(t) {
 }
 
 function exportTeachersCsv() {
-  const head = ['Nom', 'Prénom', 'Établissement', 'Matière', 'Présent au forum', 'Conférences', 'Inscrit le'];
+  const head = ['Nom', 'Prénom', 'Établissement', 'Matière', 'Encadrement des élèves', 'Conférences', 'Inscrit le'];
   const lines = teachers.map((t) => [t.nom, t.prenom, t.etablissement, t.matiere, t.attend_forum ? 'Oui' : 'Non',
     teacherTalks(t).replace(/, /g, ' | '), new Date(t.created_at).toLocaleDateString('fr-FR')]);
   downloadCsv(head, lines, 'enseignants-forum-bac.csv');
