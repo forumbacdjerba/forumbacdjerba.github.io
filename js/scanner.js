@@ -77,6 +77,10 @@ async function onScan(text) {
   if (busy || state !== 'scanning') return;
   busy = true;
   try { scanner.pause(true); } catch {}
+  // the camera library writes "Scanner paused" in English: put it in French
+  setTimeout(() => document.querySelectorAll('#reader div').forEach((d) => {
+    if (d.childElementCount === 0 && d.textContent.trim() === 'Scanner paused') d.textContent = 'Scan en pause';
+  }), 50);
   state = 'result';
   $('action').textContent = 'Billet suivant';
 
