@@ -1,6 +1,7 @@
 // Teacher space: publish talks, see registrations, export
 import { supabase, SECTIONS, ALL_SECTIONS, sectionById, el, formatDate, formatTime, EDITION, errorText } from './common.js';
 import { requireRole, logout } from './auth.js';
+import { downloadXlsx } from './xlsx.js';
 
 let conferences = [];
 let registrations = [];
@@ -310,31 +311,33 @@ async function remove(c, taken) {
   load();
 }
 
-// ---------- Export for Excel (CSV) ----------
-function downloadCsv(head, lines, filename) {
-  // A leading = + - @ could be run as a formula by Excel: neutralise it
-  const cell = (v) => {
-    let s = String(v ?? '');
-    if (/^[=+\-@]/.test(s)) s = "'" + s;
-    return '"' + s.replace(/"/g, '""') + '"';
-  };
-  const csv = '\uFEFF' + [head, ...lines].map((l) => l.map(cell).join(';')).join('\r\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+// ---------- Export for Excel (real .xlsx file) ----------
+const localIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+async function exportFile(btn, options) {
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Préparation…';
+  try {
+    await downloadXlsx(options);
+  } catch (e) {
+    alertBox('L’export n’a pas marché. Vérifie ta connexion internet et réessaie.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = label;
+  }
 }
 
 function exportCsv() {
   const head = ['N° billet', 'Nom', 'Prénom', 'Section', 'Date de naissance', 'Téléphone', 'CIN', 'E-mail', 'Conférences', 'Billet'];
-  const lines = visibleStudents().map((r) => [
-    r.ticket_no, r.nom, r.prenom, (sectionById(r.section) || {}).label || r.section,
-    new Date(r.date_naissance + 'T00:00:00').toLocaleDateString('fr-FR'), r.telephone, r.cin, r.email,
+  const rows = visibleStudents().map((r) => [
+    Number(r.ticket_no) || r.ticket_no, r.nom, r.prenom, (sectionById(r.section) || {}).label || r.section,
+    { date: r.date_naissance }, r.telephone, r.cin, r.email,
     r.registration_conferences.map((x) => confTitle(x.conference_id)).join(' | '), statusOf(r).text,
   ]);
-  const suffix = filterConference ? '-' + confTitle(filterConference).slice(0, 30).replace(/[^\p{L}\p{N}]+/gu, '-') : '';
-  downloadCsv(head, lines, `inscrits-forum-bac${suffix}.csv`);
+  const suffix = filterConference ? '-' + confTitle(filterConference).slice(0, 30).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/-+$/, '') : '';
+  exportFile($('export'), { head, rows, sheet: 'Élèves inscrits', filename: `inscrits-forum-bac${suffix}.xlsx`,
+    widths: [10, 18, 16, 22, 16, 16, 12, 30, 60, 14] });
 }
 
 // ---------- Closing date for sign-ups ----------
@@ -417,9 +420,10 @@ async function removeTeacher(t) {
 
 function exportTeachersCsv() {
   const head = ['Nom', 'Prénom', 'Établissement', 'Matière', 'Présence au forum', 'Conférences', 'Inscrit le'];
-  const lines = teachers.map((t) => [t.nom, t.prenom, t.etablissement, t.matiere, t.attend_forum ? 'Oui' : 'Non',
-    teacherTalks(t).replace(/, /g, ' | '), new Date(t.created_at).toLocaleDateString('fr-FR')]);
-  downloadCsv(head, lines, 'enseignants-forum-bac.csv');
+  const rows = teachers.map((t) => [t.nom, t.prenom, t.etablissement, t.matiere, t.attend_forum ? 'Oui' : 'Non',
+    teacherTalks(t).replace(/, /g, ' | '), { date: localIso(new Date(t.created_at)) }]);
+  exportFile($('t-export'), { head, rows, sheet: 'Enseignants', filename: 'enseignants-forum-bac.xlsx',
+    widths: [18, 16, 30, 18, 18, 50, 14] });
 }
 
 async function refreshCodeState() {
