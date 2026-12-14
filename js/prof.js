@@ -94,7 +94,7 @@ function visibleStudents() {
     if (filterConference && !r.registration_conferences.some((x) => x.conference_id === filterConference)) return false;
     if (filterSection && r.section !== filterSection) return false;
     if (!q) return true;
-    return [r.nom, r.prenom, r.cin, r.email, r.telephone].some((v) => String(v).toLowerCase().includes(q));
+    return [r.nom, r.prenom, r.cin, r.email, r.telephone].some((v) => String(v ?? '').toLowerCase().includes(q));
   });
 }
 
@@ -133,8 +133,8 @@ function renderTable() {
       el('td', {}, (sectionById(r.section) || {}).label || r.section),
       el('td', {}, new Date(r.date_naissance + 'T00:00:00').toLocaleDateString('fr-FR')),
       el('td', {}, r.telephone),
-      el('td', {}, r.cin),
-      el('td', {}, r.email),
+      el('td', {}, r.cin || '—'),
+      el('td', {}, r.email || '—'),
       el('td', { class: 'wrap' }, r.registration_conferences.map((x) => confTitle(x.conference_id)).join(', ')),
       el('td', {}, el('span', { class: 'badge' + (st.done ? ' done' : '') }, st.text)));
   }));
@@ -156,15 +156,23 @@ function renderSelection(rows) {
 }
 
 async function copyEmails() {
-  const emails = [...new Set(registrations.filter((r) => selected.has(r.id)).map((r) => r.email))];
+  // students without an e-mail are skipped
+  const emails = [...new Set(registrations.filter((r) => selected.has(r.id) && r.email).map((r) => r.email))];
+  const without = registrations.filter((r) => selected.has(r.id) && !r.email).length;
   const text = emails.join(', ');
   const msg = $('copy-msg');
   $('copy-box').classList.add('hidden');
+  if (emails.length === 0) {
+    msg.textContent = 'Aucun des élèves sélectionnés n’a indiqué d’e-mail.';
+    msg.classList.remove('hidden');
+    return;
+  }
   try {
     await navigator.clipboard.writeText(text);
     msg.textContent = `${emails.length} adresse${emails.length > 1 ? 's' : ''} copiée${emails.length > 1 ? 's' : ''}. `
       + 'Ouvre ta messagerie, crée un nouveau message et colle-les (Ctrl + V) dans le champ « Cci » (Bcc), '
-      + 'pour que les élèves ne voient pas les adresses des autres.';
+      + 'pour que les élèves ne voient pas les adresses des autres.'
+      + (without ? ` (${without} élève${without > 1 ? 's' : ''} sans e-mail.)` : '');
     msg.classList.remove('hidden');
   } catch {
     msg.classList.add('hidden');

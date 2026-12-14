@@ -77,7 +77,7 @@ async function download() {
     y += 56;
   }
   g.textAlign = 'center'; g.fillStyle = '#4D5B6E'; g.font = '500 19px Inter, sans-serif';
-  g.fillText('Valable une seule fois par conférence · à présenter avec ta CIN', W / 2, H - pad - 40);
+  g.fillText('Valable une seule fois par conférence · à présenter à l’entrée', W / 2, H - pad - 40);
 
   const a = document.createElement('a');
   a.download = `billet-forum-bac-${ticket.prenom}-${ticket.nom}.png`.replace(/\s+/g, '-');

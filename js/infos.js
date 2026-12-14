@@ -33,9 +33,11 @@ const RULES = {
     if (v < '1990-01-01') return 'Vérifie l’année de naissance.';
     return true;
   },
-  cin:       (v) => /^[0-9]{8}$/.test(v.trim()) || '8 chiffres.',
+  // optional: empty is fine, otherwise exactly 8 digits
+  cin:       (v) => v.trim() === '' || /^[0-9]{8}$/.test(v.trim()) || '8 chiffres (ou laisse vide).',
   tel:       (v) => /^(\+216)?[0-9]{8}$/.test(cleanPhone(v)) || '8 chiffres (ex. 22 123 456).',
-  email:     (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()) || 'Adresse e-mail invalide.',
+  // optional: empty is fine, but if something is typed it must be a real address
+  email:     (v) => v.trim() === '' || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()) || 'Adresse e-mail invalide (ou laisse le champ vide).',
 };
 
 function check(name) {
@@ -76,8 +78,8 @@ form.addEventListener('submit', async (e) => {
     p_prenom: form.prenom.value.trim(),
     p_date_naissance: form.naissance.value,
     p_telephone: cleanPhone(form.tel.value),
-    p_cin: form.cin.value.trim(),
-    p_email: form.email.value.trim(),
+    p_cin: form.cin.value.trim() || null,
+    p_email: form.email.value.trim() || null,
   });
 
   if (error) {
