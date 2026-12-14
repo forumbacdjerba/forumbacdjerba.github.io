@@ -118,7 +118,7 @@ function renderTable() {
   const rows = visibleStudents();
   renderSelection(rows);
   if (rows.length === 0) {
-    $('rows').replaceChildren(el('tr', {}, el('td', { colspan: '10', style: 'color: #4D5B6E' }, 'Aucun élève pour le moment.')));
+    $('rows').replaceChildren(el('tr', {}, el('td', { colspan: '11', style: 'color: #4D5B6E' }, 'Aucun élève pour le moment.')));
     return;
   }
   $('rows').replaceChildren(...rows.map((r) => {
@@ -136,8 +136,50 @@ function renderTable() {
       el('td', {}, r.cin || '—'),
       el('td', {}, r.email || '—'),
       el('td', { class: 'wrap' }, r.registration_conferences.map((x) => confTitle(x.conference_id)).join(', ')),
-      el('td', {}, el('span', { class: 'badge' + (st.done ? ' done' : '') }, st.text)));
+      el('td', {}, el('span', { class: 'badge' + (st.done ? ' done' : '') }, st.text)),
+      el('td', {}, el('button', { type: 'button', class: 'link-btn danger', onClick: () => removeStudent(r) }, 'Supprimer')));
   }));
+}
+
+async function removeStudent(r) {
+  const n = r.registration_conferences.length;
+  const ok = await confirmBox({
+    title: 'Supprimer cet élève ?',
+    who: `${r.prenom} ${r.nom}`,
+    detail: `Bac ${(sectionById(r.section) || {}).label || r.section} · ${n} conférence${n > 1 ? 's' : ''}`,
+    text: 'Son inscription et son billet QR seront supprimés définitivement. Cette action est irréversible.',
+  });
+  if (!ok) return;
+  const { error } = await supabase.from('registrations').delete().eq('id', r.id);
+  if (error) return alertBox('Échec de la suppression. Réessaie.');
+  selected.delete(r.id);
+  load();
+}
+
+// ---------- Confirmation window (replaces the browser's grey box) ----------
+function confirmBox({ title, who, detail, text, okText = 'Oui, supprimer' }) {
+  return new Promise((resolve) => {
+    const before = document.activeElement;
+    const close = (answer) => {
+      overlay.remove();
+      document.removeEventListener('keydown', onKey);
+      if (before && before.focus) before.focus();
+      resolve(answer);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') close(false); };
+    const cancel = el('button', { type: 'button', class: 'modal-btn', onClick: () => close(false) }, 'Annuler');
+    const ok = el('button', { type: 'button', class: 'modal-btn modal-danger', onClick: () => close(true) }, okText);
+    const box = el('div', { class: 'modal', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'modal-title' },
+      el('div', { class: 'modal-icon', 'aria-hidden': 'true' }, '!'),
+      el('h2', { id: 'modal-title' }, title),
+      ...(who ? [el('div', { class: 'modal-who' }, el('strong', {}, who), ...(detail ? [el('span', {}, detail)] : []))] : []),
+      el('p', {}, text),
+      el('div', { class: 'modal-actions' }, cancel, ok));
+    const overlay = el('div', { class: 'modal-overlay', onClick: (e) => { if (e.target === overlay) close(false); } }, box);
+    document.body.append(overlay);
+    document.addEventListener('keydown', onKey);
+    cancel.focus();
+  });
 }
 
 // ---------- Selection + "Copier les e-mails" ----------
@@ -254,10 +296,14 @@ form.addEventListener('submit', async (e) => {
 });
 
 async function remove(c, taken) {
-  const warning = taken
-    ? `Supprimer « ${c.title} » ? ${taken} élève(s) inscrit(s) perdront cette conférence de leur billet.`
-    : `Supprimer « ${c.title} » ?`;
-  if (!confirm(warning)) return;
+  const ok = await confirmBox({
+    title: 'Supprimer cette conférence ?',
+    who: c.title,
+    text: taken
+      ? `${taken} élève${taken > 1 ? 's' : ''} inscrit${taken > 1 ? 's' : ''} perdr${taken > 1 ? 'ont' : 'a'} cette conférence de leur billet. Cette action est irréversible.`
+      : 'Cette action est irréversible.',
+  });
+  if (!ok) return;
   const { error } = await supabase.from('conferences').delete().eq('id', c.id);
   if (error) return alertBox('Échec de la suppression. Réessaie.');
   if (filterConference === c.id) filterConference = null;
@@ -327,8 +373,13 @@ function saveCloseAt(e) {
   setCloseAt(d, `Date enregistrée : les inscriptions fermeront le ${longDate(d)}.`);
 }
 
-function closeNow() {
-  if (!confirm('Fermer les inscriptions maintenant ? Les élèves et les enseignants ne pourront plus s’inscrire (vous pourrez rouvrir ensuite).')) return;
+async function closeNow() {
+  const ok = await confirmBox({
+    title: 'Fermer les inscriptions maintenant ?',
+    text: 'Les élèves et les enseignants ne pourront plus s’inscrire. Vous pourrez rouvrir ensuite.',
+    okText: 'Oui, fermer',
+  });
+  if (!ok) return;
   setCloseAt(new Date(), 'Inscriptions fermées.');
 }
 
@@ -352,7 +403,13 @@ function renderTeachers() {
 }
 
 async function removeTeacher(t) {
-  if (!confirm(`Supprimer l’inscription de ${t.prenom} ${t.nom} (${t.etablissement}) ?`)) return;
+  const ok = await confirmBox({
+    title: 'Supprimer cet enseignant ?',
+    who: `${t.prenom} ${t.nom}`,
+    detail: t.etablissement,
+    text: 'Son inscription sera supprimée définitivement. Cette action est irréversible.',
+  });
+  if (!ok) return;
   const { error } = await supabase.from('teacher_registrations').delete().eq('id', t.id);
   if (error) return alertBox('Échec de la suppression. Réessaie.');
   load();
