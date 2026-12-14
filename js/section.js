@@ -1,5 +1,7 @@
 // Step 1/4 — choose the bac section
-import { SECTIONS, store, el } from './common.js';
+import { SECTIONS, store, el, redirectIfClosed } from './common.js';
+
+redirectIfClosed();
 
 const grid = document.getElementById('sections');
 const next = document.getElementById('next');

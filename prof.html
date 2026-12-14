@@ -38,6 +38,25 @@
         <a class="small-btn" href="#publier" id="new-btn">+ Nouvelle conférence</a>
       </div>
 
+      <!-- Closing date for sign-ups -->
+      <section class="card" id="cloture">
+        <div class="card-head">
+          <h2>Clôture des inscriptions</h2>
+          <span class="badge" id="close-badge">…</span>
+        </div>
+        <p id="close-state" style="margin: 0; font-size: 14px; color: #4D5B6E"></p>
+        <form class="close-row" id="close-form" novalidate>
+          <div class="field" style="flex: 1 1 240px">
+            <label for="close-at">Date et heure de clôture</label>
+            <input id="close-at" type="datetime-local">
+          </div>
+          <button class="small-btn" type="submit" id="close-save">Enregistrer</button>
+          <button class="small-btn outline" type="button" id="close-now">Fermer maintenant</button>
+          <button class="link-btn" type="button" id="close-clear">Retirer la date (rouvrir)</button>
+        </form>
+        <p class="notice hidden" id="close-msg" role="status" style="margin: 0"></p>
+      </section>
+
       <div class="stats">
         <div class="stat"><span>Conférences publiées</span><b id="s-confs">–</b></div>
         <div class="stat"><span>Élèves inscrits</span><b id="s-students">–</b></div>

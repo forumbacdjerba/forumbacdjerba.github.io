@@ -1,5 +1,7 @@
 // Teacher sign-up: code -> form (name, school, subject, participation) -> done
-import { supabase, el, formatDate, formatTime, store } from './common.js';
+import { supabase, el, formatDate, formatTime, store, redirectIfClosed } from './common.js';
+
+redirectIfClosed();
 
 const $ = (id) => document.getElementById(id);
 let code = store.get('teacher_code');   // kept only while the tab is open
@@ -17,6 +19,7 @@ const MESSAGES = {
   MATIERE_INVALIDE: 'Vérifiez la matière enseignée.',
   CHOIX_INVALIDE: 'Ce choix n’est plus disponible. Rechargez la page.',
   COMPLET: 'Une des conférences choisies est complète. Décochez-la et réessayez.',
+  INSCRIPTIONS_FERMEES: 'Les inscriptions sont terminées.',
 };
 const message = (error) => {
   const m = (error && error.message) || '';

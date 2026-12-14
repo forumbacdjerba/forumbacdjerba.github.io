@@ -1,5 +1,7 @@
 // Step 3/4 — personal details, then registration
-import { supabase, store, errorText } from './common.js';
+import { supabase, store, errorText, redirectIfClosed } from './common.js';
+
+redirectIfClosed();
 
 const section = store.get('section');
 const chosen = store.get('conferences') || [];
@@ -24,7 +26,13 @@ const cleanPhone = (v) => v.replace(/[\s.\-()]/g, '').replace(/^00216/, '+216');
 const RULES = {
   nom:       (v) => v.trim().length >= 2 || 'Au moins 2 lettres.',
   prenom:    (v) => v.trim().length >= 2 || 'Au moins 2 lettres.',
-  naissance: (v) => (v && v >= '1990-01-01' && v <= form.naissance.max) || 'Date invalide.',
+  naissance: (v) => {
+    if (!v) return 'Indique ta date de naissance.';
+    if (v > new Date().toISOString().slice(0, 10)) return 'Cette date est dans le futur : vérifie l’année.';
+    if (v > form.naissance.max) return 'Vérifie l’année : tu dois avoir au moins 12 ans.';
+    if (v < '1990-01-01') return 'Vérifie l’année de naissance.';
+    return true;
+  },
   cin:       (v) => /^[0-9]{8}$/.test(v.trim()) || '8 chiffres.',
   tel:       (v) => /^(\+216)?[0-9]{8}$/.test(cleanPhone(v)) || '8 chiffres (ex. 22 123 456).',
   email:     (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()) || 'Adresse e-mail invalide.',
