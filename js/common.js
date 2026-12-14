@@ -64,6 +64,13 @@ export function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+// Sign-up pages call this: once sign-ups are closed, back to the home page
+// (which shows the "Oups !" message)
+export async function redirectIfClosed() {
+  const { data, error } = await supabase.rpc('registration_status');
+  if (!error && data && data.open === false) location.replace('index.html');
+}
+
 // Turns a database error code into a sentence for the user
 const MESSAGES = {
   CHOIX_INVALIDE: 'Ton choix de conférences n’est pas valide. Reviens à l’étape précédente.',
@@ -77,6 +84,8 @@ const MESSAGES = {
   CIN_DEJA_INSCRITE: 'Cette CIN est déjà inscrite. Si tu as perdu ton billet, contacte l’organisateur.',
   COMPLET: 'Une des conférences choisies vient d’être complète. Reviens à l’étape précédente pour en choisir une autre.',
   NON_AUTORISE: 'Ce compte n’a pas accès à cette fonction.',
+  INSCRIPTIONS_FERMEES: 'Les inscriptions sont terminées.',
+  MEME_HORAIRE: 'Deux de tes conférences ont lieu à la même heure. Reviens à l’étape précédente pour en changer une.',
   CODE_INVALIDE: 'Code enseignant incorrect.',
   AUCUN_CHOIX: 'Cochez au moins une participation.',
   ENSEIGNANT_DEJA_INSCRIT: 'Vous êtes déjà inscrit(e) avec ce nom et cet établissement.',

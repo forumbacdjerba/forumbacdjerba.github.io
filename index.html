@@ -25,21 +25,39 @@
       </div>
       <p class="kicker">Bienvenue au</p>
       <h1>Forum du Baccalauréat Djerba</h1>
-      <p class="welcome-text">Choisis ta section, inscris-toi à 3 conférences maximum et reçois ton billet QR code personnel.</p>
+      <p class="welcome-text" id="intro">Choisis ta section, inscris-toi à 3 conférences maximum et reçois ton billet QR code personnel.</p>
+
+      <!-- Shown instead of the buttons once sign-ups are closed -->
+      <div class="closed-box hidden" id="closed" role="status">
+        <p class="closed-title">Oups ! La date des inscriptions est dépassée.</p>
+        <p id="closed-text">Les inscriptions sont closes. Merci à tous les participants !</p>
+        <p class="closed-small">Déjà inscrit(e) ? Garde bien ton billet QR code pour le jour du forum.</p>
+      </div>
     </main>
 
     <div class="welcome-bottom">
-      <a class="btn btn-yellow" href="section.html">Je suis élève
+      <a class="btn btn-yellow signup" href="section.html">Je suis élève
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
-      <a class="btn btn-outline-light" href="enseignant.html">Je suis enseignant(e)</a>
+      <a class="btn btn-outline-light signup" href="enseignant.html">Je suis enseignant(e)</a>
       <a class="link-light" href="prive.html">Espace privé</a>
     </div>
   </div>
 
   <script type="module">
     import { EDITION } from './js/config.js';
+    import { supabase } from './js/common.js';
     document.getElementById('edition').textContent = 'Édition ' + EDITION;
+
+    // Sign-ups closed? Show the "Oups !" message instead of the buttons
+    const { data } = await supabase.rpc('registration_status');
+    if (data && data.open === false) {
+      document.querySelectorAll('.signup').forEach((a) => a.remove());
+      document.getElementById('intro').classList.add('hidden');
+      document.getElementById('closed-text').textContent =
+        `Les inscriptions au Forum du Bac ${EDITION} sont closes. Merci à tous les participants !`;
+      document.getElementById('closed').classList.remove('hidden');
+    }
   </script>
 </body>
 </html>

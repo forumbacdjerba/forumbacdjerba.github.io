@@ -283,6 +283,47 @@ function exportCsv() {
   downloadCsv(head, lines, `inscrits-forum-bac${suffix}.csv`);
 }
 
+// ---------- Closing date for sign-ups ----------
+const longDate = (d) => d.toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
+// Date -> value for <input type="datetime-local"> (local time)
+const toInput = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
+async function refreshCloseState() {
+  const { data, error } = await supabase.rpc('registration_status');
+  const badge = $('close-badge');
+  if (error || !data) { $('close-state').textContent = 'Impossible de lire l’état des inscriptions.'; return; }
+  const when = data.close_at ? new Date(data.close_at) : null;
+  badge.textContent = data.open ? 'Ouvertes' : 'Fermées';
+  badge.className = 'badge' + (data.open ? '' : ' done');
+  $('close-state').textContent = !when
+    ? 'Les inscriptions sont ouvertes, sans date de clôture. Choisissez une date, ou fermez-les quand vous voulez.'
+    : data.open
+      ? `Les inscriptions fermeront automatiquement le ${longDate(when)}.`
+      : `Les inscriptions sont fermées depuis le ${longDate(when)}. Les élèves voient le message « Oups ! La date des inscriptions est dépassée ». Les billets restent valables pour le forum.`;
+  $('close-at').value = when ? toInput(when) : '';
+}
+
+async function setCloseAt(date, okText) {
+  const msg = $('close-msg');
+  const { error } = await supabase.rpc('set_close_at', { p_close_at: date ? date.toISOString() : null });
+  msg.className = error ? 'notice error' : 'notice';
+  msg.textContent = error ? 'Échec de l’enregistrement. Réessayez.' : okText;
+  refreshCloseState();
+}
+
+function saveCloseAt(e) {
+  e.preventDefault();
+  const v = $('close-at').value;
+  if (!v) { $('close-msg').className = 'notice error'; $('close-msg').textContent = 'Choisissez une date et une heure.'; return; }
+  const d = new Date(v);
+  setCloseAt(d, `Date enregistrée : les inscriptions fermeront le ${longDate(d)}.`);
+}
+
+function closeNow() {
+  if (!confirm('Fermer les inscriptions maintenant ? Les élèves et les enseignants ne pourront plus s’inscrire (vous pourrez rouvrir ensuite).')) return;
+  setCloseAt(new Date(), 'Inscriptions fermées.');
+}
+
 // ---------- Teachers ----------
 const teacherTalks = (t) => t.teacher_conferences.map((x) => confTitle(x.conference_id)).join(', ');
 
@@ -368,6 +409,9 @@ function setup() {
   $('logout').addEventListener('click', logout);
   $('t-export').addEventListener('click', exportTeachersCsv);
   $('t-code-form').addEventListener('submit', saveTeacherCode);
+  $('close-form').addEventListener('submit', saveCloseAt);
+  $('close-now').addEventListener('click', closeNow);
+  $('close-clear').addEventListener('click', () => setCloseAt(null, 'Date retirée : les inscriptions sont ouvertes.'));
   renderChips();
 }
 
@@ -378,4 +422,5 @@ requireRole(['prof'], async () => {
   $('hello').textContent = data && data.name ? `Bonjour, ${data.name}` : 'Bonjour';
   load();
   refreshCodeState();
+  refreshCloseState();
 });

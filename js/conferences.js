@@ -1,5 +1,7 @@
 // Step 2/4 — tick up to 3 talks
-import { supabase, sectionById, store, el, formatDate, formatTime, errorText } from './common.js';
+import { supabase, sectionById, store, el, formatDate, formatTime, errorText, redirectIfClosed } from './common.js';
+
+redirectIfClosed();
 
 const MAX = 3;
 const section = sectionById(store.get('section'));
@@ -44,7 +46,9 @@ function render() {
   const cards = conferences.map((c) => {
     const on = chosen.some((x) => x.id === c.id);
     const complet = c.taken >= c.seats && !on;
-    const locked = (full && !on) || complet;
+    // another chosen talk starts at the same day and time
+    const sameTime = !on && chosen.some((x) => x.conf_date === c.conf_date && x.conf_time === c.conf_time);
+    const locked = (full && !on) || complet || sameTime;
     return el('button', {
       type: 'button',
       class: 'conf-card' + (locked ? ' locked' : ''),
@@ -59,7 +63,8 @@ function render() {
         el('span', { class: 'tags' },
           el('span', { class: 'tag' }, `${formatDate(c.conf_date)} · ${formatTime(c.conf_time)}`),
           c.room ? el('span', { class: 'tag grey' }, c.room) : null,
-          complet ? el('span', { class: 'tag full' }, 'Complet') : null)));
+          complet ? el('span', { class: 'tag full' }, 'Complet') : null,
+          sameTime && !complet ? el('span', { class: 'tag full' }, 'Même horaire') : null)));
   });
 
   list.replaceChildren(

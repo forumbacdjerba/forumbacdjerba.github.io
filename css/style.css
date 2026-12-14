@@ -92,6 +92,12 @@ button, input, select { font-family: inherit; }
 .bottom-bar { position: sticky; bottom: 0; padding: 14px 20px 30px; background: #fff; border-top: 1px solid var(--line); }
 .bottom-plain { padding: 0 20px 34px; margin-top: auto; }
 
+/* Sign-ups closed (home page) */
+.closed-box { margin-top: 26px; max-width: 520px; padding: 20px 22px; border-radius: 18px; background: rgba(252,233,9,0.12); border: 1.5px solid rgba(252,233,9,0.55); }
+.closed-box p { margin: 0; font-size: 15px; line-height: 1.5; color: #F1F4F8; }
+.closed-box .closed-title { font-family: var(--title-font); font-weight: 800; font-size: 30px; line-height: 1.1; color: var(--yellow); margin-bottom: 8px; }
+.closed-box .closed-small { margin-top: 10px; font-size: 13px; color: var(--light-text); }
+
 /* ---------- 2. Sections ---------- */
 .section-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .section-card { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 76px; padding: 12px 10px; border-radius: 16px; cursor: pointer; color: var(--navy); background: #fff; border: 2px solid var(--line); text-align: left; }
@@ -127,7 +133,7 @@ button, input, select { font-family: inherit; }
   border-radius: 12px; border: 1.5px solid #CBD3DE; background: #fff; outline: none;
 }
 .field input:focus, .field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(16,121,189,0.18); }
-.field input::placeholder { color: #8592A3; }
+.field input::placeholder { color: #8592A3; font-style: italic; }
 .field input[aria-invalid="true"] { border-color: #B42318; }
 .field .hint { font-size: 12px; color: #B42318; }
 .info-box { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
@@ -236,6 +242,9 @@ tr.picked td { background: var(--yellow-soft); }
 .teacher-code b { display: block; font-size: 14px; }
 .teacher-code span { font-size: 13px; color: var(--muted); }
 .teacher-code-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* Closing date control (teacher space) */
+.close-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
 
 /* Login card */
 .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--navy); }
