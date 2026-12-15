@@ -23,7 +23,7 @@ async function load() {
       .select('id, ticket_no, section, nom, prenom, date_naissance, telephone, cin, email, created_at, registration_conferences(conference_id, scanned_at)')
       .order('created_at', { ascending: false }),
     supabase.from('teacher_registrations')
-      .select('id, nom, prenom, etablissement, matiere, attend_forum, created_at, teacher_conferences(conference_id)')
+      .select('id, nom, prenom, etablissement, matiere, telephone, attend_forum, created_at, teacher_conferences(conference_id)')
       .order('created_at', { ascending: false }),
   ]);
   if (c.error || r.error || t.error) {
@@ -391,7 +391,7 @@ const teacherTalks = (t) => t.teacher_conferences.map((x) => confTitle(x.confere
 
 function renderTeachers() {
   if (teachers.length === 0) {
-    $('t-rows').replaceChildren(el('tr', {}, el('td', { colspan: '8', style: 'color: #4D5B6E' }, 'Aucun enseignant inscrit pour le moment.')));
+    $('t-rows').replaceChildren(el('tr', {}, el('td', { colspan: '9', style: 'color: #4D5B6E' }, 'Aucun enseignant inscrit pour le moment.')));
     return;
   }
   $('t-rows').replaceChildren(...teachers.map((t) => el('tr', {},
@@ -399,6 +399,7 @@ function renderTeachers() {
     el('td', {}, t.prenom),
     el('td', { class: 'wrap' }, t.etablissement),
     el('td', {}, t.matiere),
+    el('td', { style: 'white-space: nowrap' }, t.telephone || '—'),
     el('td', {}, t.attend_forum ? el('span', { class: 'badge done' }, 'Oui') : '—'),
     el('td', { class: 'wrap' }, teacherTalks(t) || '—'),
     el('td', {}, new Date(t.created_at).toLocaleDateString('fr-FR')),
@@ -419,11 +420,11 @@ async function removeTeacher(t) {
 }
 
 function exportTeachersCsv() {
-  const head = ['Nom', 'Prénom', 'Établissement', 'Matière', 'Présence au forum', 'Conférences', 'Inscrit le'];
-  const rows = teachers.map((t) => [t.nom, t.prenom, t.etablissement, t.matiere, t.attend_forum ? 'Oui' : 'Non',
+  const head = ['Nom', 'Prénom', 'Établissement', 'Matière', 'Téléphone', 'Présence au forum', 'Conférences', 'Inscrit le'];
+  const rows = teachers.map((t) => [t.nom, t.prenom, t.etablissement, t.matiere, t.telephone, t.attend_forum ? 'Oui' : 'Non',
     teacherTalks(t).replace(/, /g, ' | '), { date: localIso(new Date(t.created_at)) }]);
   exportFile($('t-export'), { head, rows, sheet: 'Enseignants', filename: 'enseignants-forum-bac.xlsx',
-    widths: [18, 16, 30, 18, 18, 50, 14] });
+    widths: [18, 16, 30, 18, 16, 18, 50, 14] });
 }
 
 async function refreshCodeState() {

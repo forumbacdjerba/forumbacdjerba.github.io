@@ -17,6 +17,7 @@ const MESSAGES = {
   NOM_INVALIDE: 'Vérifiez votre nom et votre prénom (2 lettres minimum).',
   ETABLISSEMENT_INVALIDE: 'Vérifiez le nom de l’établissement.',
   MATIERE_INVALIDE: 'Vérifiez la matière enseignée.',
+  TEL_INVALIDE: 'Vérifiez votre numéro de téléphone : 8 chiffres (ex : 22 123 456).',
   CHOIX_INVALIDE: 'Ce choix n’est plus disponible. Rechargez la page.',
   COMPLET: 'Une des conférences choisies est complète. Décochez-la et réessayez.',
   INSCRIPTIONS_FERMEES: 'Les inscriptions sont terminées.',
@@ -28,6 +29,7 @@ const message = (error) => {
   if (/fetch|network/i.test(m)) return 'Pas de connexion internet. Réessayez dans un instant.';
   return 'Une erreur est survenue. Réessayez dans un instant.';
 };
+const cleanPhone = (v) => v.replace(/[\s.\-()]/g, '').replace(/^00216/, '+216');
 const showError = (box, text) => { $(box).textContent = text; $(box).classList.remove('hidden'); };
 
 // ---------- Step 1: code ----------
@@ -128,13 +130,14 @@ $('step-form').addEventListener('submit', async (e) => {
   if (v('nom').length < 2 || v('prenom').length < 2) problem = MESSAGES.NOM_INVALIDE;
   else if (v('etablissement').length < 2) problem = MESSAGES.ETABLISSEMENT_INVALIDE;
   else if (v('matiere').length < 2) problem = MESSAGES.MATIERE_INVALIDE;
+  else if (!/^(\+216)?[0-9]{8}$/.test(cleanPhone(v('tel')))) problem = MESSAGES.TEL_INVALIDE;
   else if (!attendForum && picked.size === 0) problem = MESSAGES.AUCUN_CHOIX;
   if (problem) return showError('form-error', problem);
 
   $('form-submit').disabled = true;
   const { error } = await supabase.rpc('register_teacher', {
     p_code: code, p_nom: v('nom'), p_prenom: v('prenom'),
-    p_etablissement: v('etablissement'), p_matiere: v('matiere'),
+    p_etablissement: v('etablissement'), p_matiere: v('matiere'), p_telephone: cleanPhone(v('tel')),
     p_attend_forum: attendForum, p_conferences: [...picked],
   });
   $('form-submit').disabled = false;
